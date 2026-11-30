@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Photo Recall</title>
+  <link rel="stylesheet" href="/assets/photo_recall.css">
+  <script type="module" src="/assets/photo_recall.js"></script>
+</head>
+<body data-token="{{ token }}">
+  <header class="topbar">
+    <div class="brand"><span class="mark" aria-hidden="true"></span>Photo Recall</div>
+    <span class="privacy"><span aria-hidden="true"></span>On this device</span>
+  </header>
+  <main class="workspace">
+    <section class="panel" aria-labelledby="intro">
+      <h1 id="intro">Find a photo by what’s in it.</h1>
+      <p class="lede">Choose a folder, then describe the photo in English.</p>
+
+      <form id="folder-form" class="folder-form">
+        <label class="field-label" for="folder">Photo folder</label>
+        <div class="folder-controls">
+          <input id="folder" name="folder" type="text" placeholder="Paste a local folder path" autocomplete="off" spellcheck="false">
+          <button id="pick" class="secondary" type="button">Browse…</button>
+          <button id="index" class="secondary" type="submit">Index folder</button>
+        </div>
+      </form>
+      <div id="status" class="status" role="status" aria-live="polite"></div>
+      <progress id="scan-progress" aria-label="Indexing progress" hidden></progress>
+
+      <form id="search-form" class="search-form">
+        <label class="field-label" for="query">Find photos</label>
+        <div class="search-controls">
+          <div class="query-input">
+            <span class="lens" aria-hidden="true"></span>
+            <input id="query" type="search" placeholder="A dog running on a beach" autocomplete="off" maxlength="240" disabled>
+            <kbd aria-hidden="true">/</kbd>
+          </div>
+          <button id="search" class="primary" type="submit" disabled>Search</button>
+        </div>
+        <div class="examples" aria-label="Example searches">
+          <button type="button" data-query="a receipt on a desk" disabled>a receipt on a desk</button>
+          <button type="button" data-query="snow-covered mountains" disabled>snow-covered mountains</button>
+          <button type="button" data-query="a dog in the water" disabled>a dog in the water</button>
+        </div>
+      </form>
+    </section>
+
+    <section class="gallery" aria-labelledby="gallery-title">
+      <div class="gallery-head">
+        <div>
+          <h2 id="gallery-title">Your photos</h2>
+          <p id="count" aria-live="polite"></p>
+        </div>
+        <button id="clear" class="secondary" type="button" hidden>Show recent photos</button>
+      </div>
+      <div id="empty" class="empty">
+        <div class="empty-mark" aria-hidden="true"><span></span></div>
+        <div><h3 id="empty-title">Start with a photo folder</h3>
+        <p id="empty-note">Photo Recall builds a local index. The first scan may download the search model.</p></div>
+      </div>
+      <div id="grid" class="grid"></div>
+      <nav id="pagination" class="pagination" aria-label="Photo pages" hidden>
+        <button id="previous" class="secondary" type="button">Previous</button>
+        <span id="page-number"></span>
+        <button id="next" class="secondary" type="button">Next</button>
+      </nav>
+    </section>
+  </main>
+  <dialog id="preview" aria-labelledby="preview-name">
+    <div class="preview-top">
+      <h2 id="preview-name"></h2>
+      <form method="dialog"><button class="secondary" type="submit">Close</button></form>
+    </div>
+    <img id="preview-image" alt="">
+    <p id="preview-path"></p>
+    <div class="preview-actions">
+      <button id="copy-path" class="secondary" type="button">Copy file path</button>
+      <a id="original" class="primary" download>Download original</a>
+    </div>
+  </dialog>
+</body>
+</html>

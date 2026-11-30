@@ -1,8 +1,27 @@
-# CLIP Retrieval Lab
+# Photo Recall
+
+Find photos by what you remember seeing. Point Photo Recall at a folder of camera files, screenshots or scanned receipts and type a description such as `a receipt on a desk` or `a dog in the water`. Preview the closest matches, copy the full file path, or download the original.
+
+## Run the app
+
+Use Python 3.10 or later on the computer that holds your photos.
+
+```sh
+python -m pip install -r requirements-app.txt
+python photo_app.py
+```
+
+The app opens at `http://127.0.0.1:8765`. Click **Browse** to choose a folder, or paste the folder path if the native picker is unavailable. Click **Index folder**, then search with a short English phrase. To start with a specific folder, run `python photo_app.py --folder "/path/to/photos"`.
+
+- JPG, JPEG, PNG and WebP files are indexed recursively. **Refresh index** adds new photos, updates changed files and removes missing files from results. Unchanged photos reuse their cached features.
+- The first scan downloads the public TinyCLIP checkpoint if it is missing. After it is cached, indexing and search work offline. The app runs on loopback and keeps originals in place. It stores thumbnails and embeddings in `.cache/photo-recall/`.
+- Results are ranked by visual similarity. The ranking can miss objects or mix up similar scenes, especially in small text-heavy images. Keep the original filenames for exact filename lookup in your file manager.
+
+## Model and evaluation
 
 [![Open in Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/iriya101/clip-retrieval-lab/blob/main/retrieval_lab.ipynb)
 
-A PyTorch experiment in parameter-efficient adaptation of a pretrained vision–language model. The model retrieves captions from photos and photos from captions. Both training variants use real Flickr8k image–caption pairs and are compared with the unchanged TinyCLIP checkpoint.
+The app uses the text-to-image direction of the PyTorch experiment below. Both training variants use real Flickr8k image–caption pairs and are compared with the unchanged TinyCLIP checkpoint.
 
 ## Method
 
@@ -35,7 +54,7 @@ For image-to-text retrieval, a hit means that any of the image's five captions a
 python -m pip install -r requirements.txt
 python encode.py --device auto
 python train.py --device auto
-python -m unittest -v
+python -m unittest -v test_retrieval
 ```
 
 The extract step downloads the pinned backbone and dataset shards and caches embeddings locally. Use `--train-limit 0` to encode all 6,000 training photos. The same commands run in the Colab notebook. Training exports the selected adapter weights and per-epoch metrics to `runs/reference/`.

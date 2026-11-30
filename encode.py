@@ -7,7 +7,6 @@ import itertools
 import os
 from pathlib import Path
 
-import pyarrow.parquet as pq
 import torch
 from huggingface_hub import hf_hub_download
 from PIL import Image
@@ -38,15 +37,14 @@ def device_for(requested):
 
 
 class CLIPEncoder:
-    def __init__(self, device):
+    def __init__(self, device, local_files_only=False):
         self.device = device
+        source = {"revision": MODEL_REV, "local_files_only": local_files_only}
         self.model = CLIPModel.from_pretrained(
-            MODEL_ID, revision=MODEL_REV, use_safetensors=True,
+            MODEL_ID, use_safetensors=True, **source,
         ).eval().requires_grad_(False).to(device)
-        self.processor = CLIPImageProcessor.from_pretrained(
-            MODEL_ID, revision=MODEL_REV,
-        )
-        self.tokenizer = CLIPTokenizerFast.from_pretrained(MODEL_ID, revision=MODEL_REV)
+        self.processor = CLIPImageProcessor.from_pretrained(MODEL_ID, **source)
+        self.tokenizer = CLIPTokenizerFast.from_pretrained(MODEL_ID, **source)
         self.dim = self.model.config.projection_dim
 
     @torch.inference_mode()
@@ -67,6 +65,8 @@ class CLIPEncoder:
 
 
 def batches(split, limit, batch_size):
+    import pyarrow.parquet as pq
+
     remaining = limit
     for filename in FILES[split]:
         path = hf_hub_download(
